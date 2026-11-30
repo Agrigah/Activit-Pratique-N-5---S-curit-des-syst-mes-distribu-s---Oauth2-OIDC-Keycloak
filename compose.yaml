@@ -1,0 +1,69 @@
+name: microservices-security-keycloak
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:19.0.3
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin123
+      KC_HOSTNAME_URL: http://localhost:8180
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./keycloak/microservices-realm-realm.json:/opt/keycloak/data/import/microservices-realm-realm.json:ro
+  customer-service:
+    build:
+      context: ./backend
+      args:
+        MODULE: customer-service
+    environment:
+      JWT_ISSUER: http://localhost:8180/realms/microservices-realm
+      JWT_JWKS: http://keycloak:8080/realms/microservices-realm/protocol/openid-connect/certs
+    depends_on:
+      - keycloak
+  inventory-service:
+    build:
+      context: ./backend
+      args:
+        MODULE: inventory-service
+    environment:
+      JWT_ISSUER: http://localhost:8180/realms/microservices-realm
+      JWT_JWKS: http://keycloak:8080/realms/microservices-realm/protocol/openid-connect/certs
+    depends_on:
+      - keycloak
+  billing-service:
+    build:
+      context: ./backend
+      args:
+        MODULE: billing-service
+    environment:
+      JWT_ISSUER: http://localhost:8180/realms/microservices-realm
+      JWT_JWKS: http://keycloak:8080/realms/microservices-realm/protocol/openid-connect/certs
+      CUSTOMER_URL: http://customer-service:8080
+      INVENTORY_URL: http://inventory-service:8080
+    depends_on:
+      - keycloak
+  gateway-service:
+    build:
+      context: ./backend
+      args:
+        MODULE: gateway-service
+    environment:
+      JWT_ISSUER: http://localhost:8180/realms/microservices-realm
+      JWT_JWKS: http://keycloak:8080/realms/microservices-realm/protocol/openid-connect/certs
+      CUSTOMER_URL: http://customer-service:8080
+      INVENTORY_URL: http://inventory-service:8080
+      BILLING_URL: http://billing-service:8080
+    ports:
+      - "127.0.0.1:8088:8080"
+    depends_on:
+      - keycloak
+  angular-front:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:4200:80"
+    depends_on:
+      - gateway-service
+volumes:
+  keycloak-data:
