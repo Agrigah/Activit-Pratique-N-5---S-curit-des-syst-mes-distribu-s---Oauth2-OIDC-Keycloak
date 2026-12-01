@@ -1,0 +1,602 @@
+{
+  "info": {
+    "name": "TP Keycloak 19 - Microservices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "keycloak",
+      "value": "http://localhost:8180"
+    },
+    {
+      "key": "realm",
+      "value": "microservices-realm"
+    },
+    {
+      "key": "client_id",
+      "value": "microservices-client"
+    },
+    {
+      "key": "client_secret",
+      "value": "tp-secret-local-2026"
+    },
+    {
+      "key": "gateway",
+      "value": "http://localhost:8088"
+    },
+    {
+      "key": "user_access",
+      "value": ""
+    },
+    {
+      "key": "user_refresh",
+      "value": ""
+    },
+    {
+      "key": "machine_access",
+      "value": ""
+    },
+    {
+      "key": "admin_access",
+      "value": ""
+    },
+    {
+      "key": "admin_refresh",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Password USER",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{keycloak}}/realms/{{realm}}/protocol/openid-connect/token",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            },
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "user1",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "User123!",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) { const t=pm.response.json(); pm.collectionVariables.set(\"user_access\",t.access_token); pm.collectionVariables.set(\"user_refresh\",t.refresh_token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Décoder Access et Refresh Token (console Postman)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{keycloak}}/realms/{{realm}}/.well-known/openid-configuration"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "function decode(t){ const p=t.split(\".\")[1]; return JSON.parse(require(\"buffer\").Buffer.from(p.replace(/-/g,\"+\").replace(/_/g,\"/\"),\"base64\").toString(\"utf8\")); }",
+              "const a=decode(pm.collectionVariables.get(\"user_access\")); const r=decode(pm.collectionVariables.get(\"user_refresh\")); console.log(\"Access claims\",a); console.log(\"Refresh claims\",r);",
+              "pm.test(\"Access audience et USER\",()=>{pm.expect(a.aud).to.include(\"microservices-api\");pm.expect(a.realm_access.roles).to.include(\"USER\");});",
+              "pm.test(\"Dates JWT\",()=>{pm.expect(a.exp).to.be.above(a.iat);pm.expect(r.exp).to.be.above(r.iat);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Refresh Token",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{keycloak}}/realms/{{realm}}/protocol/openid-connect/token",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            },
+            {
+              "key": "grant_type",
+              "value": "refresh_token",
+              "type": "text"
+            },
+            {
+              "key": "refresh_token",
+              "value": "{{user_refresh}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) { const t=pm.response.json(); pm.collectionVariables.set(\"user_access\",t.access_token); pm.collectionVariables.set(\"user_refresh\",t.refresh_token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Client credentials",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{keycloak}}/realms/{{realm}}/protocol/openid-connect/token",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            },
+            {
+              "key": "grant_type",
+              "value": "client_credentials",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) { const t=pm.response.json(); pm.collectionVariables.set(\"machine_access\",t.access_token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Password ADMIN",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{keycloak}}/realms/{{realm}}/protocol/openid-connect/token",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            },
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "admin1",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "Admin123!",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) { const t=pm.response.json(); pm.collectionVariables.set(\"admin_access\",t.access_token); pm.collectionVariables.set(\"admin_refresh\",t.refresh_token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Sans token (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gateway}}/api/customers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - USER clients (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_access}}"
+          }
+        ],
+        "url": "{{gateway}}/api/customers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - USER création interdite (403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_access}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{gateway}}/api/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Test\", \"email\": \"test@example.test\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - ADMIN création (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_access}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{gateway}}/api/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Client TP\", \"email\": \"tp@example.test\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if(pm.response.code===201) pm.collectionVariables.set(\"customer_id\",pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - ADMIN modification (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_access}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{gateway}}/api/customers/{{customer_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Client modifi\\u00e9\", \"email\": \"tp@example.test\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - ADMIN suppression (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_access}}"
+          }
+        ],
+        "url": "{{gateway}}/api/customers/{{customer_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - USER produits (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_access}}"
+          }
+        ],
+        "url": "{{gateway}}/api/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - USER facture et propagation JWT (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_access}}"
+          }
+        ],
+        "url": "{{gateway}}/api/bills/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Facture agrégée\",()=>{const b=pm.response.json();pm.expect(b.customer.id).to.eql(1);pm.expect(b.product.id).to.eql(1);pm.expect(b.total).to.eql(11000);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Service account lecture (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{machine_access}}"
+          }
+        ],
+        "url": "{{gateway}}/api/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Mot de passe incorrect (400)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{keycloak}}/realms/{{realm}}/protocol/openid-connect/token",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            },
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "user1",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "incorrect",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Secret incorrect (401)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{keycloak}}/realms/{{realm}}/protocol/openid-connect/token",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "incorrect",
+              "type": "text"
+            },
+            {
+              "key": "grant_type",
+              "value": "client_credentials",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2,3 +2,7 @@
 ## 2026-11-30 — Initialisation du dépôt et ajout des fichiers de configuration globale
 - Étape validée : chore: initialisation du projet microservices et configuration racine
 
+
+## 2026-12-01 — Mise en place du serveur d'identité Keycloak et des tests API
+- Étape validée : feat(keycloak): ajout de la configuration OAuth2/OIDC et des collections Postman
+
