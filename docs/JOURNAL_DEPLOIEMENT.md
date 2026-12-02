@@ -6,3 +6,7 @@
 ## 2026-12-01 — Mise en place du serveur d'identité Keycloak et des tests API
 - Étape validée : feat(keycloak): ajout de la configuration OAuth2/OIDC et des collections Postman
 
+
+## 2026-12-02 — Configuration du backend parent et du service de passerelle
+- Étape validée : build(backend): configuration Maven parent, Dockerfile et API Gateway
+
