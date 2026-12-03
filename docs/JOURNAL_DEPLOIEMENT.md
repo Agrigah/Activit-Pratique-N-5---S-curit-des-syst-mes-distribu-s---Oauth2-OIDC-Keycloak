@@ -10,3 +10,7 @@
 ## 2026-12-02 — Configuration du backend parent et du service de passerelle
 - Étape validée : build(backend): configuration Maven parent, Dockerfile et API Gateway
 
+
+## 2026-12-03 — Initialisation du microservice Customer
+- Étape validée : feat(customer): ajout de la structure et configuration du microservice client
+
