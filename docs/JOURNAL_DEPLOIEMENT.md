@@ -14,3 +14,7 @@
 ## 2026-12-03 — Initialisation du microservice Customer
 - Étape validée : feat(customer): ajout de la structure et configuration du microservice client
 
+
+## 2026-12-04 — Développement de la logique métier du service Customer
+- Étape validée : feat(customer): implémentation des entités, repositories et contrôleurs clients
+
