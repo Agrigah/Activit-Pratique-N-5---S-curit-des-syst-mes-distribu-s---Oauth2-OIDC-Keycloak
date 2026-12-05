@@ -18,3 +18,7 @@
 ## 2026-12-04 — Développement de la logique métier du service Customer
 - Étape validée : feat(customer): implémentation des entités, repositories et contrôleurs clients
 
+
+## 2026-12-05 — Initialisation du microservice Inventory
+- Étape validée : feat(inventory): ajout de la structure et configuration du microservice inventaire
+
