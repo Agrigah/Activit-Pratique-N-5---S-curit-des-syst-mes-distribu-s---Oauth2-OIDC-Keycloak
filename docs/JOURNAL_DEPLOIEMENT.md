@@ -22,3 +22,7 @@
 ## 2026-12-05 — Initialisation du microservice Inventory
 - Étape validée : feat(inventory): ajout de la structure et configuration du microservice inventaire
 
+
+## 2026-12-06 — Développement de la logique métier du service Inventory
+- Étape validée : feat(inventory): implémentation de la gestion des stocks et contrôleurs REST
+
