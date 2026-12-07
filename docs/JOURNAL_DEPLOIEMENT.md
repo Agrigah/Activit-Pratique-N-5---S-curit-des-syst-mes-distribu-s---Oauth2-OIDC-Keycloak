@@ -26,3 +26,7 @@
 ## 2026-12-06 — Développement de la logique métier du service Inventory
 - Étape validée : feat(inventory): implémentation de la gestion des stocks et contrôleurs REST
 
+
+## 2026-12-07 — Initialisation du microservice Billing
+- Étape validée : feat(billing): ajout de la structure et configuration du microservice facturation
+
