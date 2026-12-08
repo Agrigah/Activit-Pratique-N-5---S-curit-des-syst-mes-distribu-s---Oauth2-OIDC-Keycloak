@@ -30,3 +30,7 @@
 ## 2026-12-07 — Initialisation du microservice Billing
 - Étape validée : feat(billing): ajout de la structure et configuration du microservice facturation
 
+
+## 2026-12-08 — Développement de la logique métier du service Billing
+- Étape validée : feat(billing): implémentation des entités de facturation et endpoints REST
+
