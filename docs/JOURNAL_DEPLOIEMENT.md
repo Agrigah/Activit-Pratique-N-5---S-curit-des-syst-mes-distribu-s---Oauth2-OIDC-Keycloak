@@ -34,3 +34,7 @@
 ## 2026-12-08 — Développement de la logique métier du service Billing
 - Étape validée : feat(billing): implémentation des entités de facturation et endpoints REST
 
+
+## 2026-12-09 — Mise en place du socle du frontend Angular
+- Étape validée : feat(frontend): initialisation Angular et configuration TypeScript
+
