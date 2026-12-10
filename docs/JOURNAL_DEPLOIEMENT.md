@@ -38,3 +38,7 @@
 ## 2026-12-09 — Mise en place du socle du frontend Angular
 - Étape validée : feat(frontend): initialisation Angular et configuration TypeScript
 
+
+## 2026-12-10 — Conteneurisation du frontend avec Nginx
+- Étape validée : build(frontend): configuration Docker Nginx pour le déploiement Angular
+
