@@ -42,3 +42,7 @@
 ## 2026-12-10 — Conteneurisation du frontend avec Nginx
 - Étape validée : build(frontend): configuration Docker Nginx pour le déploiement Angular
 
+
+## 2026-12-11 — Implémentation de l'interface utilisateur et liaison avec Keycloak
+- Étape validée : feat(frontend): développement des vues et intégration OIDC Keycloak
+
