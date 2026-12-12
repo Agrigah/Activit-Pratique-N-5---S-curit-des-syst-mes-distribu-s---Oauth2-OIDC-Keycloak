@@ -46,3 +46,7 @@
 ## 2026-12-11 — Implémentation de l'interface utilisateur et liaison avec Keycloak
 - Étape validée : feat(frontend): développement des vues et intégration OIDC Keycloak
 
+
+## 2026-12-12 — Documentation visuelle et finalisation des composants Angular
+- Étape validée : docs: ajout des captures d'écran et complétion des composants frontend
+
