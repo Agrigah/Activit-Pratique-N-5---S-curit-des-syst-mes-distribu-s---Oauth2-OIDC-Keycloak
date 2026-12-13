@@ -1,6 +1,8 @@
 # Sécurisation d'une architecture microservices avec Keycloak 19
 
-**Essayouti Atiqa · Master SDIA · ENSET Mohammedia**
+**Documentation personnalisée pour Agrigah Aya**  
+Master SDIA · ENSET Mohammedia  
+TP — Sécurité des systèmes distribués
 
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-6DB33F?logo=springboot&logoColor=white)
@@ -9,7 +11,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Postman](https://img.shields.io/badge/Postman-API%20Tests-FF6C37?logo=postman&logoColor=white)
 
-Projet pédagogique réalisé à partir des consignes du TP : configuration de Keycloak, expérimentation d'OAuth 2.0 et OpenID Connect avec Postman, puis sécurisation d'une architecture Spring Boot / Angular.
+Documentation du projet pédagogique de référence, correspondant aux consignes du TP : configuration de Keycloak, expérimentation d'OAuth 2.0 et OpenID Connect avec Postman, puis sécurisation d'une architecture Spring Boot / Angular.
 
 > **Périmètre :** données métier en mémoire, routage statique (sans Eureka), configuration locale de démonstration. Les schémas décrivent le code fourni, pas des résultats d'exécution. Ce projet n'est pas une reproduction exacte des vidéos du TP.
 
@@ -333,35 +335,150 @@ La collection Postman contient 16 requêtes : password USER, analyse JWT, refres
 
 ## 5. Compte rendu et captures réelles
 
-Voir `docs/CAPTURES.md` pour les preuves à produire. Ne pas présenter des résultats attendus comme des tests exécutés.
+Voir `docs/CAPTURES.md` pour les 22 preuves à produire. Ne pas présenter des résultats attendus comme des tests exécutés.
+
+### 5.1 Captures du site et des tests
+
+| Capture | Écran | Vérification attendue |
+|---|---|---|
+| 01 | Page de connexion Keycloak | Redirection depuis Angular |
+| 02–04 | Angular — user1 : clients, produits, factures | HTTP 200 et lecture seule |
+| 05–07 | Angular — admin1 : clients, produits, factures | HTTP 200 ; formulaire sur clients et produits |
+| 08 | Console Keycloak — Clients | Deux clients OIDC |
+| 09 | Console Keycloak — Users | user1 et admin1 |
+| 10 | Console Keycloak — Realm roles | USER et ADMIN |
+| 11 | Rapport Newman / Postman | Codes HTTP et assertions réellement obtenus |
+
+Les captures peuvent être réalisées manuellement (Windows : `Win + Maj + S`) ou au moyen du script séparé `captures-keycloak.py`, s'il est disponible. Dans le dossier du projet en cours d'exécution :
+
+```powershell
+python -m pip install playwright
+python -m playwright install chromium
+python "$HOME\Downloads\captures-keycloak.py"
+```
+
+Le script nécessite Python, et Node.js/npx pour Newman. Les résultats sont enregistrés dans `docs/captures/`. Il n'est pas inclus dans les 40 fichiers du projet de référence. Pour exécuter les tests indépendamment du script : importer la collection dans Postman et utiliser Collection Runner, ou lancer `npx --yes newman run postman/Keycloak-TP.postman_collection.json` dans un terminal privé. Ne pas partager la sortie brute, susceptible de contenir des informations sensibles.
+
+### 5.2 Galerie à compléter après exécution
+
+Les images ci-dessous ne sont pas fournies avec ce README. Une fois les captures réellement obtenues, ajouter les fichiers dans `docs/captures/` et retirer les marqueurs de commentaire HTML autour des liens correspondants pour les afficher sur GitHub.
+
+<!--
+#### Connexion Keycloak
+![Connexion Keycloak](docs/captures/01-login-keycloak.png)
+
+#### Interface Angular — USER
+![Clients en lecture seule](docs/captures/02-angular-user-clients.png)
+![Produits en lecture seule](docs/captures/03-angular-user-produits.png)
+![Factures](docs/captures/04-angular-user-factures.png)
+
+#### Interface Angular — ADMIN
+![Gestion des clients](docs/captures/05-angular-admin-clients.png)
+![Gestion des produits](docs/captures/06-angular-admin-produits.png)
+![Consultation des factures](docs/captures/07-angular-admin-factures.png)
+
+#### Console Keycloak
+![Clients](docs/captures/08-keycloak-clients.png)
+![Utilisateurs](docs/captures/09-keycloak-users.png)
+![Roles](docs/captures/10-keycloak-roles.png)
+
+#### Tests de sécurité
+![Résultats réels Newman](docs/captures/11-newman-resultats.png)
+-->
+
+Avant publication, masquer les mots de passe, secrets, JWT actifs et toute donnée privée. Ajouter uniquement les captures réelles vérifiées.
+
+### 5.3 Grille des 16 tests Postman
+
+| N° | Scénario | HTTP attendu |
+|---|---|---|
+| 01 | Password USER | 200 |
+| 02 | Décodage des JWT et découverte OIDC | 200 |
+| 03 | Refresh Token | 200 |
+| 04 | Client Credentials | 200 |
+| 05 | Password ADMIN | 200 |
+| 06 | Accès sans token | 401 |
+| 07 | USER — consultation clients | 200 |
+| 08 | USER — création interdite | 403 |
+| 09 | ADMIN — création client | 201 |
+| 10 | ADMIN — modification client | 200 |
+| 11 | ADMIN — suppression client | 204 |
+| 12 | USER — consultation produits | 200 |
+| 13 | USER — facture et propagation JWT | 200 |
+| 14 | Compte de service — consultation produits | 200 |
+| 15 | Mot de passe incorrect | 400 |
+| 16 | Secret client incorrect | 401 |
+
+Ces valeurs sont les résultats attendus de la collection ; les résultats observés restent à renseigner après exécution.
 
 ## 6. Structure
+
+Arborescence complète des 40 fichiers du ZIP de référence (hors fichiers générés à l’exécution). Les noms des packages Java restent inchangés pour préserver la compatibilité avec le code.
 
 ```text
 microservices-security-keycloak/
 ├── backend/
-│   ├── pom.xml
+│   ├── billing-service/
+│   │   ├── src/main/
+│   │   │   ├── java/com/atiqaessayouti/billingservice/
+│   │   │   │   ├── Application.java
+│   │   │   │   ├── BillingController.java
+│   │   │   │   └── SecurityConfig.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── pom.xml
+│   ├── customer-service/
+│   │   ├── src/main/
+│   │   │   ├── java/com/atiqaessayouti/customerservice/
+│   │   │   │   ├── Application.java
+│   │   │   │   ├── CustomerController.java
+│   │   │   │   └── SecurityConfig.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── pom.xml
+│   ├── gateway-service/
+│   │   ├── src/main/
+│   │   │   ├── java/com/atiqaessayouti/gatewayservice/
+│   │   │   │   ├── Application.java
+│   │   │   │   └── SecurityConfig.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── pom.xml
+│   ├── inventory-service/
+│   │   ├── src/main/
+│   │   │   ├── java/com/atiqaessayouti/inventoryservice/
+│   │   │   │   ├── Application.java
+│   │   │   │   ├── ProductController.java
+│   │   │   │   └── SecurityConfig.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── pom.xml
+│   ├── .dockerignore
 │   ├── Dockerfile
-│   ├── customer-service/    # API clients + sécurité JWT
-│   ├── inventory-service/   # API produits + sécurité JWT
-│   ├── billing-service/     # Agrégation des factures
-│   └── gateway-service/     # Routage et autorisation
+│   └── pom.xml
+├── docs/
+│   └── CAPTURES.md
 ├── frontend/
-│   ├── src/                 # Angular : interface et authentification
-│   ├── package.json
+│   ├── src/
+│   │   ├── app.html
+│   │   ├── index.html
+│   │   ├── main.ts
+│   │   └── styles.css
+│   ├── .dockerignore
 │   ├── angular.json
+│   ├── Dockerfile
 │   ├── nginx.conf
-│   └── Dockerfile
+│   ├── package.json
+│   ├── proxy.conf.json
+│   └── tsconfig.json
 ├── keycloak/
 │   └── microservices-realm-realm.json
 ├── postman/
 │   └── Keycloak-TP.postman_collection.json
-├── docs/
-│   └── CAPTURES.md
-├── compose.yaml
-├── start.ps1
 ├── .gitignore
-└── README.md
+├── compose.yaml
+├── README.md
+└── start.ps1
 ```
 
 | Couche | Technologies |
@@ -385,18 +502,22 @@ microservices-security-keycloak/
 
 ## 8. Publication GitHub (optionnelle)
 
-Dépôt : [atiqaessayouti/microservices-security-keycloak](https://github.com/atiqaessayouti/microservices-security-keycloak).
+Dépôt de référence du code : [atiqaessayouti/microservices-security-keycloak](https://github.com/atiqaessayouti/microservices-security-keycloak). Cette documentation est personnalisée pour Agrigah Aya ; elle ne modifie ni la paternité du code ni les packages Java existants. Pour une publication personnelle, utiliser un dépôt autorisé et conserver les crédits du projet de référence.
 
 Pour mettre à jour ce README dans un dépôt Git déjà initialisé :
 
 ```powershell
 git status
 git add README.md
-git commit -m "docs: enrichissement du README avec les schemas d architecture et de securite"
+git commit -m "docs: documentation Keycloak et architecture microservices"
 git push origin main
 ```
 
 Ne pas réinitialiser le dépôt ni forcer le push. Vérifier avant publication qu'aucun token actif ni secret réel n'est présent. Les identifiants fournis sont uniquement des exemples de laboratoire.
+
+## Conclusion
+
+Ce TP illustre une architecture à authentification centralisée, séparation des responsabilités et contrôle des accès côté serveur. La distinction entre USER et ADMIN, le renouvellement des tokens et la propagation du JWT entre services constituent les points clés à démontrer. La validation finale nécessite le démarrage des conteneurs et la vérification des résultats sur la machine locale.
 
 ## Références
 

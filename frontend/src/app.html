@@ -1,0 +1,14 @@
+<header><div><small>MASTER SDIA · TP SÉCURITÉ</small><h1>Secure Commerce</h1></div><button *ngIf="authenticated" class="secondary" (click)="logout()">Déconnexion</button></header>
+<main>
+  <section class="panel" *ngIf="!ready">Authentification auprès de Keycloak…</section>
+  <section class="panel" *ngIf="ready && !authenticated"><p>{{error}}</p><button (click)="login()">Se connecter</button></section>
+  <ng-container *ngIf="authenticated">
+    <section class="panel identity"><div><small>SESSION AUTHENTIFIÉE</small><h2>{{username}}</h2><p>Keycloak 19 · OpenID Connect · PKCE</p></div><div><span class="tag" *ngFor="let role of roles">{{role}}</span><p>{{admin?'Lecture et modification':'Lecture seule'}}</p></div></section>
+    <nav><button *ngFor="let t of ['customers','products','bills']" [class.active]="tab===t" (click)="load(t)">{{t==='customers'?'Clients':t==='products'?'Produits':'Factures'}}</button></nav>
+    <section class="panel"><h2>{{tab==='customers'?'Clients':tab==='products'?'Produits':'Factures'}}</h2><p class="status">{{status}}</p><p *ngIf="error" class="error">{{error}}</p><p *ngIf="busy">Chargement…</p>
+      <table *ngIf="!busy && rows.length"><thead><tr><th>ID</th><th>{{tab==='bills'?'Client':'Nom'}}</th><th>{{tab==='customers'?'Email':tab==='products'?'Prix (MAD)':'Produit / Total (MAD)'}}</th><th *ngIf="admin && tab!=='bills'">Action</th></tr></thead><tbody><tr *ngFor="let r of rows"><td>{{r.id}}</td><td>{{tab==='bills'?r.customer.name:r.name}}</td><td>{{tab==='customers'?r.email:tab==='products'?r.price:r.product.name+' / '+r.total}}</td><td *ngIf="admin && tab!=='bills'"><button class="danger" (click)="remove(r.id)">Supprimer</button></td></tr></tbody></table>
+      <p *ngIf="!busy && !rows.length">Aucun résultat.</p>
+    </section>
+    <section class="panel" *ngIf="admin && tab!=='bills'"><h2>Ajouter {{tab==='customers'?'un client':'un produit'}}</h2><form (ngSubmit)="add()"><input name="name" [(ngModel)]="name" required placeholder="Nom"><input *ngIf="tab==='customers'" name="email" type="email" [(ngModel)]="email" required placeholder="Email"><input *ngIf="tab==='products'" name="price" type="number" min="0" [(ngModel)]="price" required placeholder="Prix MAD"><button type="submit">Ajouter</button></form></section>
+  </ng-container>
+</main><footer>Architecture microservices · Spring Security · JWT · API Gateway</footer>

@@ -50,3 +50,7 @@
 ## 2026-12-12 — Documentation visuelle et finalisation des composants Angular
 - Étape validée : docs: ajout des captures d'écran et complétion des composants frontend
 
+
+## 2026-12-13 — Validation finale de l'architecture microservices sécurisée
+- Étape validée : chore(release): finalisation du déploiement Docker Compose et validations finales
+
