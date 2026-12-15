@@ -1,4 +1,4 @@
-# Sécurisation d'une architecture microservices avec Keycloak 19
+﻿# Sécurisation d'une architecture microservices avec Keycloak 19
 
 **Documentation personnalisée pour Agrigah Aya**  
 Master SDIA · ENSET Mohammedia  
@@ -359,34 +359,51 @@ python "$HOME\Downloads\captures-keycloak.py"
 
 Le script nécessite Python, et Node.js/npx pour Newman. Les résultats sont enregistrés dans `docs/captures/`. Il n'est pas inclus dans les 40 fichiers du projet de référence. Pour exécuter les tests indépendamment du script : importer la collection dans Postman et utiliser Collection Runner, ou lancer `npx --yes newman run postman/Keycloak-TP.postman_collection.json` dans un terminal privé. Ne pas partager la sortie brute, susceptible de contenir des informations sensibles.
 
-### 5.2 Galerie à compléter après exécution
+### 5.2 Galerie des captures d'ecran
 
-Les images ci-dessous ne sont pas fournies avec ce README. Une fois les captures réellement obtenues, ajouter les fichiers dans `docs/captures/` et retirer les marqueurs de commentaire HTML autour des liens correspondants pour les afficher sur GitHub.
+#### 01 login keycloak
 
-<!--
-#### Connexion Keycloak
-![Connexion Keycloak](docs/captures/01-login-keycloak.png)
+![01 login keycloak](docs/captures/01-login-keycloak.png)
 
-#### Interface Angular — USER
-![Clients en lecture seule](docs/captures/02-angular-user-clients.png)
-![Produits en lecture seule](docs/captures/03-angular-user-produits.png)
-![Factures](docs/captures/04-angular-user-factures.png)
+#### 02 angular user clients
 
-#### Interface Angular — ADMIN
-![Gestion des clients](docs/captures/05-angular-admin-clients.png)
-![Gestion des produits](docs/captures/06-angular-admin-produits.png)
-![Consultation des factures](docs/captures/07-angular-admin-factures.png)
+![02 angular user clients](docs/captures/02-angular-user-clients.png)
 
-#### Console Keycloak
-![Clients](docs/captures/08-keycloak-clients.png)
-![Utilisateurs](docs/captures/09-keycloak-users.png)
-![Roles](docs/captures/10-keycloak-roles.png)
+#### 03 angular user produits
 
-#### Tests de sécurité
-![Résultats réels Newman](docs/captures/11-newman-resultats.png)
--->
+![03 angular user produits](docs/captures/03-angular-user-produits.png)
 
-Avant publication, masquer les mots de passe, secrets, JWT actifs et toute donnée privée. Ajouter uniquement les captures réelles vérifiées.
+#### 04 angular user factures
+
+![04 angular user factures](docs/captures/04-angular-user-factures.png)
+
+#### 05 angular admin clients
+
+![05 angular admin clients](docs/captures/05-angular-admin-clients.png)
+
+#### 06 angular admin produits
+
+![06 angular admin produits](docs/captures/06-angular-admin-produits.png)
+
+#### 07 angular admin factures
+
+![07 angular admin factures](docs/captures/07-angular-admin-factures.png)
+
+#### 08 keycloak clients
+
+![08 keycloak clients](docs/captures/08-keycloak-clients.png)
+
+#### 09 keycloak users
+
+![09 keycloak users](docs/captures/09-keycloak-users.png)
+
+#### 10 keycloak roles
+
+![10 keycloak roles](docs/captures/10-keycloak-roles.png)
+
+#### 11 newman resultats
+
+![11 newman resultats](docs/captures/11-newman-resultats.png)
 
 ### 5.3 Grille des 16 tests Postman
 
@@ -527,3 +544,4 @@ Ce TP illustre une architecture à authentification centralisée, séparation de
 - Spring Cloud : https://spring.io/blog/2024/07/11/spring-cloud-2023-0-3-aka-leyton-has-been-released
 
 **État de validation à la livraison :** vérifications statiques des fichiers JSON, XML et YAML ; compilation Maven, build Angular et tests Docker/Postman non exécutés dans l'environnement de génération (Docker/Maven indisponibles, réseau npm inaccessible). Les étapes ci-dessus permettent la validation réelle sur votre machine.
+
